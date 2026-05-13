@@ -55,7 +55,7 @@ int my_spawn(char* file_name, char** argv)
 	unsigned i; unsigned len; char* opts; char* wide; unsigned wlen;
 
 	/* --- Load the .efi binary into a heap buffer --------------- */
-	f = fopen(file_name, "r");
+	f = fopen(file_name, "rb");
 	if(f == NULL) return -1;
 	sz = _get_file_size(f->fd);
 	exe = malloc(sz);
@@ -110,7 +110,7 @@ int main(int argc, char** argv)
 	/* === Open script file ====================================== */
 	/* Default script name is "kaem.riscv64" if no argv[1] given. */
 	if(argc > 1) { sn = argv[1]; } else { sn = "kaem.riscv64"; }
-	sc = fopen(sn, "r");
+	sc = fopen(sn, "rb");
 	if(sc == NULL) { fputs("kaem: can't open\n", stderr); return 1; }
 	line = calloc(4096, 1);   /* line buffer (4KB cap) */
 	args = calloc(64, sizeof(char*));   /* up to 63 argv slots */
@@ -123,6 +123,9 @@ int main(int argc, char** argv)
 		while((c != EOF) * (c != 10)) { if(i < 4095) { line[i] = c; i = i + 1; } c = fgetc(sc); }
 		line[i] = 0;
 		if((c == EOF) * (i == 0)) { break; }   /* clean EOF */
+
+		/* strip a trailing CR (CRLF line endings) */
+		if(i > 0) { if(line[i - 1] == 13) { i = i - 1; line[i] = 0; } }
 
 		/* skip comments / blank / CR-only lines */
 		if((line[0] == '#') + (line[0] == 0) + (line[0] == 13)) { continue; }
@@ -145,7 +148,7 @@ int main(int argc, char** argv)
 
 		/* execute -- abort entire script on first non-zero return */
 		r = my_spawn(args[0], args);
-		if(r != 0) { fputs("kaem: FAILED\n", stderr); fclose(sc); return r; }
+		if(r != 0) { fputs("kaem: FAILED\n", stderr); fclose(sc); free(line); free(args); return r; }
 	}
 
 	/* === Cleanup =============================================== */

@@ -96,14 +96,14 @@ int main(int argc, char **argv)
 
 	/* if no input supplied, pull from /dev/stdin */
 	if(NULL == argv[1]) input = stdin;
-	else input = fopen(argv[1], "r");
+	else input = fopen(argv[1], "rb");
 
 	/* default output to stdout */
 	output = stdout;
 	if(NULL != argv[2])
 	{
 		/* otherwise make the output file executable */
-		output = fopen(argv[2], "w");
+		output = fopen(argv[2], "wb");
 		chmod(argv[2], 0700);
 	}
 

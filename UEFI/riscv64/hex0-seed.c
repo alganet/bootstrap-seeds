@@ -53,9 +53,9 @@ int main(int argc, char** argv)
 
 	/* === Argument validation ===================================== */
 	if(argc < 3) { fputs("ARGC<3\n", stdout); return 1; }
-	fin = fopen(argv[1], "r");
+	fin = fopen(argv[1], "rb");
 	if(fin == NULL) { fputs("E:fin\n", stdout); return 1; }
-	fout = fopen(argv[2], "w");
+	fout = fopen(argv[2], "wb");
 	if(fout == NULL) { fputs("E:fout\n", stdout); return 1; }
 
 	/* === Main parse loop ========================================= */
@@ -67,7 +67,7 @@ int main(int argc, char** argv)
 		if(c == 35)    /* '#' starts a comment */
 		{
 			c = fgetc(fin);
-			while((c != 10) * (c != EOF)) { c = fgetc(fin); }
+			while((c != 10) * (c != 13) * (c != EOF)) { c = fgetc(fin); }
 			c = fgetc(fin);
 		}
 		/* hex digit classification: 0-9 / A-F / a-f
