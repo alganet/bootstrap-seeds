@@ -59,6 +59,7 @@ int my_spawn(char* file_name, char** argv)
 	if(f == NULL) return -1;
 	sz = _get_file_size(f->fd);
 	exe = malloc(sz);
+	if(exe == NULL) { fclose(f); return -1; }
 	fread(exe, 1, sz, f);
 	fclose(f);
 
@@ -70,7 +71,8 @@ int my_spawn(char* file_name, char** argv)
 
 	/* Grab the loaded-image protocol so we can stamp load_options
 	 * and inherit our device handle for filesystem-relative opens. */
-	_open_protocol(cih, &EFI_LOADED_IMAGE_PROTOCOL_GUID, &ci, cih, 0, 1);
+	r = _open_protocol(cih, &EFI_LOADED_IMAGE_PROTOCOL_GUID, &ci, cih, 0, 1);
+	if(r != 0) { free(exe); return -1; }
 
 	/* --- Build the argv-as-string buffer ---------------------- */
 	/* Concatenate argv with single spaces: "argv0 argv1 argv2..." */
