@@ -37,6 +37,13 @@
  *   in this directory and this hex0-seed.c can stay structurally
  *   isomorphic -- which is why both files use `*` instead of `&&`
  *   for combined conditions, etc.
+ *
+ *   Drift caveat: the comment-purge loop here exits on c == 10, 13, OR
+ *   EOF, while the .hex0 sibling's :purge_comment only exits on LF (10).
+ *   Net effect on well-formed CRLF input is identical because the
+ *   .hex0 simply keeps consuming past CR until LF terminates, but the
+ *   two are not character-by-character isomorphic on this point. Treat
+ *   the .hex0 as the trusted artifact; this .c is documentation.
  */
 
 #include <stdio.h>

@@ -10,4 +10,4 @@ Usage: `hex0.sh < input.hex0 > output.bin`
 Implemented as a C program and uses standard C libraries. Build using any C compiler
 you trust.
 
-Usage: `hex0 input.hex0 output.bin
+Usage: `hex0 input.hex0 output.bin`
